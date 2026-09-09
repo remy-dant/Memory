@@ -1,0 +1,34 @@
+# ============================================
+# CONFIGURATION GÉNÉRALE
+# ============================================
+
+# Active le moteur de réécriture d'URL d'Apache
+RewriteEngine On
+
+# ============================================
+# REDIRECTION VERS LE DOSSIER PUBLIC
+# ============================================
+
+# Si le fichier (-f) ou dossier (-d) demandé n'existe pas physiquement à la racine,
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Alors rediriger la requête vers le dossier public/ (en préservant le reste de l'URL $1)
+RewriteRule ^(.*)$ public/$1 [L]
+
+# Définit le fichier par défaut à charger si on accède à la racine du site
+DirectoryIndex public/index.php
+
+# ============================================
+# SÉCURITÉ : BLOCAGE DES DOSSIERS SENSIBLES
+# ============================================
+
+<IfModule mod_rewrite.c>
+    # Interdire l'accès direct à certains dossiers sensibles
+    RewriteRule ^(config|models|controllers|includes|core|views|database)/ - [F,L]
+</IfModule>
+
+<FilesMatch "^(database\.php|database_local\.php)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
